@@ -1,0 +1,165 @@
+#include <Arduino.h>
+#include <P1AM.h>
+#include "MotorEncoder.h"
+
+enum MachineStates{
+  GrabBox,
+  LoadBox,
+  MoveBoxToArm,
+  Waiting,
+  MoveBoxBack,
+  LoadPuck,
+  PlacePuck
+};
+MachineStates curState=GrabBox;
+
+const int modInput = 1;
+const int modOutput = 2;
+int modAnalog = 3;
+
+//Array of bay positions
+int BayPositionHori[]= {500,0,0,0};
+int BayPositionVert[]= {50,0,0,0};
+
+int CurrentBay=0 %4;
+
+//inputs
+int ConveyorLightBarrierFront=3;
+int ConveyorLightBarrierBack=2;
+int ConveyorForward=1;
+int ConveyorBackwards=2;
+//pushbotton probeArm
+int ProbeArmPositionFront=9;
+int ProbeArmPositionBack=10;
+
+
+//Vertial Motor Positions
+int DownPos=190;
+int PickUpPos=170;
+
+MotorEncoder ProbeArmMotor(modInput,modOutput,7,8,0,ProbeArmPositionBack,ProbeArmPositionFront);
+MotorEncoder VertMotor(modInput,modOutput,5,6,7,4,0);
+MotorEncoder HoriMotor(modInput,modOutput,3,4,5,1,0);
+
+
+
+void setup() {
+  delay(2000);
+  Serial.begin(9600);
+  delay(2000);
+  //start up P1am modules!
+  while(!P1.init()) {
+    delay(10);
+  }
+  Serial.println("P1AM Initialised");
+  ProbeArmMotor.Home();
+  VertMotor.Home();
+  HoriMotor.Home();
+  Serial.println("motorsHomed");
+}
+
+bool RobotArmReady(){
+
+  return P1.readDiscrete(1,11);
+
+}
+
+bool ConveyorTriggeredFront(){
+  return !P1.readDiscrete(1,ConveyorLightBarrierFront);
+}
+
+bool ConveyorTriggeredBack(){
+  return !P1.readDiscrete(1,ConveyorLightBarrierBack);
+}
+
+void ToggleConveyor(int s,int a){
+  P1.writeDiscrete(s, modOutput, a);
+}
+
+
+
+
+void loop() {
+  RobotArmReady();
+  switch (curState){
+  case GrabBox:
+  {
+    bool doneMoving = VertMotor.MoveTo(BayPositionVert[CurrentBay]) && HoriMotor.MoveTo(BayPositionVert[CurrentBay]);
+    while (!doneMoving) {
+      doneMoving= VertMotor.MoveTo(BayPositionVert[CurrentBay]) && HoriMotor.MoveTo(BayPositionVert[CurrentBay]);
+    } 
+    Serial.println("motors to position 1");
+    break;
+  }
+  case LoadBox:
+  {
+    bool doneMovingVert = VertMotor.MoveTo(PickUpPos);
+    while (!doneMovingVert) {
+      doneMovingVert = VertMotor.MoveTo(PickUpPos);
+    } 
+    ProbeArmMotor.Position2();
+    doneMovingVert = VertMotor.MoveTo(DownPos);
+    while (!doneMovingVert) {
+      doneMovingVert = VertMotor.MoveTo(DownPos);
+    }     
+    curState=MoveBoxToArm;
+
+    break;
+  }
+
+  case MoveBoxToArm:
+  {
+    P1.writeDiscrete(true,modOutput,1);
+    ToggleConveyor(true,ConveyorForward);
+    while (!ConveyorTriggeredFront()){}
+    ToggleConveyor(false,ConveyorForward);
+    //singnal to robot arm box is ready
+    P1.writeDiscrete(true, modOutput, 9);
+    curState=Waiting;
+
+    break;
+  }
+  case Waiting:
+  {
+    //while (!RobotArmReady()){
+    //}
+    //P1.writeDiscrete(false,modOutput,9);
+    curState=MoveBoxBack;
+    // Add your code for Waiting here
+    break;
+  }
+  case MoveBoxBack:
+  {
+    ToggleConveyor(true,ConveyorBackwards);
+    while (!ConveyorTriggeredBack()){}
+    ToggleConveyor(false,ConveyorBackwards);  
+    // Add your code for MoveBoxBack here
+    ToggleConveyor(false,ConveyorBackwards);
+
+    curState=LoadPuck;
+
+    break;  
+  }
+  case LoadPuck:
+  {
+    bool doneMovingVert = VertMotor.MoveTo(PickUpPos);
+    while (!doneMovingVert) {
+      doneMovingVert = VertMotor.MoveTo(PickUpPos);
+    } 
+    ProbeArmMotor.Home();
+    VertMotor.Home();
+    break;
+  }
+  case PlacePuck:
+  {
+
+    break;
+  }
+  default:
+  {
+    break;
+  }
+  }
+  delay(10);
+}
+
