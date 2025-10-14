@@ -17,11 +17,16 @@ const int modInput = 1;
 const int modOutput = 2;
 int modAnalog = 3;
 
-//Array of bay positions
-int BayPositionHori[]= {500,0,0,0};
-int BayPositionVert[]= {50,0,0,0};
+// bay positions
+int PosL=555;
+int PosM=382;
+int PosR=212;
 
-int CurrentBay=0 %4;
+//Array of bay positions
+int BayPositionHori[]= {PosL,PosM,PosR,PosL,PosM,PosR,PosL,PosM,PosR};
+int BayPositionVertDrop[]= {40,40,40,0};
+int BayPositionVertPickup[]={0,0,0};
+int CurrentBay=2 %4;
 
 //inputs
 int ConveyorLightBarrierFront=3;
@@ -84,11 +89,21 @@ void loop() {
   switch (curState){
   case GrabBox:
   {
-    bool doneMoving = VertMotor.MoveTo(BayPositionVert[CurrentBay]) && HoriMotor.MoveTo(BayPositionVert[CurrentBay]);
+    bool doneMoving = VertMotor.MoveTo(BayPositionVertDrop[CurrentBay]) & HoriMotor.MoveTo(BayPositionHori[CurrentBay]);
     while (!doneMoving) {
-      doneMoving= VertMotor.MoveTo(BayPositionVert[CurrentBay]) && HoriMotor.MoveTo(BayPositionVert[CurrentBay]);
+      doneMoving= VertMotor.MoveTo(BayPositionVertDrop[CurrentBay]) & HoriMotor.MoveTo(BayPositionHori[CurrentBay]);
     } 
     Serial.println("motors to position 1");
+    ProbeArmMotor.Position2();
+
+    doneMoving= VertMotor.MoveTo(BayPositionVertPickup[CurrentBay]);
+    while (!doneMoving) {
+      doneMoving= VertMotor.MoveTo(BayPositionVertPickup[CurrentBay]);
+    } 
+    ProbeArmMotor.Home();
+    HoriMotor.Home();
+    curState=LoadBox;
+
     break;
   }
   case LoadBox:
