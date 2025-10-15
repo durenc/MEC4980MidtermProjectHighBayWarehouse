@@ -33,7 +33,7 @@ int PosR=182;
 
 int PosTopD=40;
 int PosMidD=125;
-int PosUnd=235;
+int PosUnd=230;
 
 int PosTopP=0;
 int PosMidP=85;
@@ -145,16 +145,17 @@ void loop() {
     while (!ConveyorTriggeredFront()){}
     ToggleConveyor(false,ConveyorForward);
     //singnal to robot arm box is ready
-    P1.writeDiscrete(true, modOutput, 9);
+    P1.writeDiscrete(true, modOutput, 13);
     curState=Waiting;
 
     break;
   }
   case Waiting:
   {
-    while (!RobotArmReady()){
-    }
-    P1.writeDiscrete(false,modOutput,9);
+    
+    while (!RobotArmReady()){}
+    delay(200);
+    P1.writeDiscrete(false,modOutput,13);
     curState=MoveBoxBack;
     // Add your code for Waiting here
     break;
@@ -202,6 +203,7 @@ void loop() {
     if (CurrentBay>8) {
       CurrentBay=0;
     }
+    Serial.println(CurrentBay);
     curState=GrabBox;
 
 
