@@ -18,15 +18,31 @@ const int modOutput = 2;
 int modAnalog = 3;
 
 // bay positions
-int PosL=555;
-int PosM=382;
-int PosR=210;
+//int PosL=555;
+//int PosM=382;
+//int PosR=210;
+//int PosTopD=40;
+//int PosMidD=125;
+//int PosUnd=200;
 
+
+int PosL=483;
+int PosM=332;
+int PosR=182;
 //Array of bay positions
+
+int PosTopD=40;
+int PosMidD=125;
+int PosUnd=235;
+
+int PosTopP=0;
+int PosMidP=85;
+int PosUnP=200;
+
 int BayPositionHori[]= {PosL,PosM,PosR,PosL,PosM,PosR,PosL,PosM,PosR};
-int BayPositionVertDrop[]= {40,40,40,125,125,125,200};
-int BayPositionVertPickup[]={0,0,0,85,85,85,160};
-int CurrentBay=3 %6;
+int BayPositionVertDrop[]= {PosTopD,PosTopD,PosTopD,PosMidD,PosMidD,PosMidD,PosUnd,PosUnd,PosUnd};
+int BayPositionVertPickup[]={PosTopP,PosTopP,PosTopP,PosMidP,PosMidP,PosMidP,PosUnP,PosUnP,PosUnP};
+int CurrentBay=0 %9;
 
 //inputs
 int ConveyorLightBarrierFront=3;
@@ -136,9 +152,9 @@ void loop() {
   }
   case Waiting:
   {
-    //while (!RobotArmReady()){
-    //}
-    //P1.writeDiscrete(false,modOutput,9);
+    while (!RobotArmReady()){
+    }
+    P1.writeDiscrete(false,modOutput,9);
     curState=MoveBoxBack;
     // Add your code for Waiting here
     break;
@@ -183,6 +199,9 @@ void loop() {
     ProbeArmMotor.Home();
     HoriMotor.Home();
     CurrentBay=CurrentBay+1;
+    if (CurrentBay>8) {
+      CurrentBay=0;
+    }
     curState=GrabBox;
 
 
