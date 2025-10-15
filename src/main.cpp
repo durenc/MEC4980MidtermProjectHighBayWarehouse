@@ -26,23 +26,23 @@ int modAnalog = 3;
 //int PosUnd=200;
 
 
-int PosL=483;
-int PosM=332;
-int PosR=182;
+int PosL=950;
+int PosM=650;
+int PosR=360;
 //Array of bay positions
 
-int PosTopD=40;
-int PosMidD=125;
-int PosUnd=230;
+int PosTopD=60;
+int PosMidD=125*2;
+int PosUnd=420;
 
-int PosTopP=0;
-int PosMidP=85;
-int PosUnP=200;
+int PosTopP=1;
+int PosMidP=85*2;
+int PosUnP=380;
 
 int BayPositionHori[]= {PosL,PosM,PosR,PosL,PosM,PosR,PosL,PosM,PosR};
 int BayPositionVertDrop[]= {PosTopD,PosTopD,PosTopD,PosMidD,PosMidD,PosMidD,PosUnd,PosUnd,PosUnd};
 int BayPositionVertPickup[]={PosTopP,PosTopP,PosTopP,PosMidP,PosMidP,PosMidP,PosUnP,PosUnP,PosUnP};
-int CurrentBay=0 %9;
+int CurrentBay=6 %9;
 
 //inputs
 int ConveyorLightBarrierFront=3;
@@ -55,8 +55,8 @@ int ProbeArmPositionBack=10;
 
 
 //Vertial Motor Positions
-int DownPos=190;
-int PickUpPos=170;
+int DownPos=360;
+int PickUpPos=320;
 
 MotorEncoder ProbeArmMotor(modInput,modOutput,7,8,0,ProbeArmPositionBack,ProbeArmPositionFront);
 MotorEncoder VertMotor(modInput,modOutput,5,6,7,4,0);
@@ -101,7 +101,7 @@ void ToggleConveyor(int s,int a){
 
 
 void loop() {
-  RobotArmReady();
+  //RobotArmReady();
   switch (curState){
   case GrabBox:
   {
@@ -153,7 +153,7 @@ void loop() {
   case Waiting:
   {
     
-    while (!RobotArmReady()){}
+    //while (!RobotArmReady()){}
     delay(200);
     P1.writeDiscrete(false,modOutput,13);
     curState=MoveBoxBack;
@@ -199,6 +199,7 @@ void loop() {
     } 
     ProbeArmMotor.Home();
     HoriMotor.Home();
+    VertMotor.Home();
     CurrentBay=CurrentBay+1;
     if (CurrentBay>8) {
       CurrentBay=0;
