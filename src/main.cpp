@@ -42,7 +42,7 @@ int PosUnP=380;
 int BayPositionHori[]= {PosL,PosM,PosR,PosL,PosM,PosR,PosL,PosM,PosR};
 int BayPositionVertDrop[]= {PosTopD,PosTopD,PosTopD,PosMidD,PosMidD,PosMidD,PosUnd,PosUnd,PosUnd};
 int BayPositionVertPickup[]={PosTopP,PosTopP,PosTopP,PosMidP,PosMidP,PosMidP,PosUnP,PosUnP,PosUnP};
-int CurrentBay=6 %9;
+int CurrentBay=0 %9;
 
 //inputs
 int ConveyorLightBarrierFront=3;
@@ -101,13 +101,17 @@ void ToggleConveyor(int s,int a){
 
 
 void loop() {
-  //RobotArmReady();
+  RobotArmReady();
   switch (curState){
   case GrabBox:
   {
-    bool doneMoving = VertMotor.MoveTo(BayPositionVertDrop[CurrentBay]) & HoriMotor.MoveTo(BayPositionHori[CurrentBay]);
+    bool doneMoving = VertMotor.MoveTo(BayPositionVertDrop[CurrentBay]);
     while (!doneMoving) {
-      doneMoving= VertMotor.MoveTo(BayPositionVertDrop[CurrentBay]) & HoriMotor.MoveTo(BayPositionHori[CurrentBay]);
+      doneMoving= VertMotor.MoveTo(BayPositionVertDrop[CurrentBay]);
+    } 
+    doneMoving = HoriMotor.MoveTo(BayPositionHori[CurrentBay]);
+    while (!doneMoving) {
+      doneMoving= HoriMotor.MoveTo(BayPositionHori[CurrentBay]);
     } 
     Serial.println("motors to position 1");
     ProbeArmMotor.Position2();
@@ -153,7 +157,7 @@ void loop() {
   case Waiting:
   {
     
-    //while (!RobotArmReady()){}
+    while (!RobotArmReady()){}
     delay(200);
     P1.writeDiscrete(false,modOutput,13);
     curState=MoveBoxBack;
@@ -186,10 +190,14 @@ void loop() {
   }
   case PlacePuck:
   {
-    bool doneMoving = VertMotor.MoveTo(BayPositionVertPickup[CurrentBay]) & HoriMotor.MoveTo(BayPositionHori[CurrentBay]);
+    bool doneMoving = VertMotor.MoveTo(BayPositionVertPickup[CurrentBay]);
     while (!doneMoving) {
-      doneMoving= VertMotor.MoveTo(BayPositionVertPickup[CurrentBay]) & HoriMotor.MoveTo(BayPositionHori[CurrentBay]);
+      doneMoving= VertMotor.MoveTo(BayPositionVertPickup[CurrentBay]);
     } 
+    doneMoving = HoriMotor.MoveTo(BayPositionHori[CurrentBay]);
+    while (!doneMoving) {
+      doneMoving= HoriMotor.MoveTo(BayPositionHori[CurrentBay]);
+    }    
     Serial.println("motors to position 1");
     ProbeArmMotor.Position2();
 
